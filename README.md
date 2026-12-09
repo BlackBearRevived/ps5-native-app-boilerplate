@@ -152,7 +152,7 @@ outputs but preserves ccache's default user cache and downloaded dependencies.
 [GitHub Actions](https://github.com/BlackBearRevived/ps5-native-app-boilerplate/actions/workflows/tooling.yml)
 builds the default example on pull requests, pushes to `main`, release tags,
 and nightly at 04:37 UTC. CI uploads the title-folder ZIP and its SHA-256
-checksum. For free Games-area apps, it also uses
+checksum. For free Games-area and Media-area apps, it also uses
 [ps5-pkgkit](https://github.com/BlackBearRevived/ps5-pkgkit) to build and verify
 a PS5 `.pkg` from the same staged folder. Pull request artifacts include the
 PR number and commit.

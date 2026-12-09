@@ -16,11 +16,11 @@ every entry to `0777` as it writes. The console requires accessible files and so
 extractors preserve the archived mode. The tool checks permissions and CRCs before
 replacing the previous ZIP.
 
-CI also installs the published [ps5-pkgkit v0.2.1 wheel](https://github.com/BlackBearRevived/ps5-pkgkit/releases/tag/v0.2.1)
+CI also installs the published [ps5-pkgkit v0.3.0 wheel](https://github.com/BlackBearRevived/ps5-pkgkit/releases/tag/v0.3.0)
 with pip and checks the wheel against a pinned SHA-256. It builds and verifies
-`<TITLE_ID>.pkg` from the same staged folder for free Games-area apps.
-Media-area apps and other metadata outside the wheel's supported scope receive
-the ZIP. The PKG has its own checksum file so ZIP consumers can keep using
+`<TITLE_ID>.pkg` from the same staged folder for free Games-area and Media-area apps.
+Other categories, and DRM types other than `free`, are outside the wheel's
+supported scope and receive only the ZIP. The PKG has its own checksum file so ZIP consumers can keep using
 `SHA256SUMS` with just the ZIP.
 
 ## Publishing a release
