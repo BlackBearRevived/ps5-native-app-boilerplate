@@ -32,7 +32,6 @@ APP_CATEGORY ?= game
 CONTENT_SUFFIX ?=
 HOST_CC ?= clang
 HOST_CXX ?= clang++
-HOST_CC ?= clang
 HOST_TEST_CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
 	-ffunction-sections -fdata-sections
 HOST_TEST_CXXFLAGS ?= -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror \
@@ -41,6 +40,9 @@ HOST_TEST_LDFLAGS ?= -Wl,--gc-sections
 GTEST_ARGS ?=
 BUILD_JOBS ?= $(shell nproc 2>/dev/null || echo 2)
 USE_CCACHE ?= 1
+# Prefix for compile commands; empty with USE_CCACHE=0 or without ccache.
+CCACHE := $(if $(filter 0,$(USE_CCACHE)),,$(shell command -v ccache 2>/dev/null))
+HOST_SANITIZE := -g -fsanitize=address,undefined -fno-sanitize-recover=all
 export BUILD_JOBS USE_CCACHE
 export HOST_CC HOST_CXX HOST_TEST_CFLAGS HOST_TEST_CXXFLAGS HOST_TEST_LDFLAGS
 export APP_DEFINITIONS APP_INCLUDE_PATHS APP_STATIC_ARCHIVES APP_RUNTIME_MODULES APP_WRAP_SYMBOLS
@@ -75,29 +77,38 @@ test: test-unit test-integration test-elevation test-update-check test-self-upda
 test-elevation:
 	@bash tools/setup-native-dependencies.sh >/dev/null
 	@mkdir -p build/tests
-	@$(HOST_CXX) $(HOST_TEST_CXXFLAGS) -idirafter .deps/native/ps5-payload-sdk/target/include \
-		tests/test_elevation.cpp $(HOST_TEST_LDFLAGS) -o build/tests/test_elevation
+	@$(CCACHE) $(HOST_CXX) $(HOST_TEST_CXXFLAGS) -idirafter .deps/native/ps5-payload-sdk/target/include \
+		-c tests/test_elevation.cpp -o build/tests/test_elevation.o
+	@$(HOST_CXX) build/tests/test_elevation.o $(HOST_TEST_LDFLAGS) -o build/tests/test_elevation
 	@build/tests/test_elevation
 	@printf '%s\n' 'Resident/one-shot Lapy client, exchange, and proof checks passed.'
 
 test-update-check:
 	@mkdir -p build/tests
-	@$(HOST_CXX) $(HOST_TEST_CXXFLAGS) -g -fsanitize=address,undefined -fno-sanitize-recover=all \
-		tests/test_update_check.cpp $(HOST_TEST_LDFLAGS) -o build/tests/test_update_check
+	@$(CCACHE) $(HOST_CXX) $(HOST_TEST_CXXFLAGS) $(HOST_SANITIZE) \
+		-c tests/test_update_check.cpp -o build/tests/test_update_check.o
+	@$(HOST_CXX) $(HOST_SANITIZE) build/tests/test_update_check.o $(HOST_TEST_LDFLAGS) \
+		-o build/tests/test_update_check
 	@build/tests/test_update_check
 	@printf '%s\n' 'Update-check version, parsing and decision checks passed.'
 test-self-update:
 	@python3 tools/deps.py fetch miniz
-	@mkdir -p build/tests/self-update
-	@for name in miniz miniz_tinfl miniz_tdef miniz_zip; do \
-		$(HOST_CC) -std=c11 -O2 -w -g -fsanitize=address,undefined \
-			-c third_party/miniz/$$name.c -o build/tests/self-update/$$name.o || exit 1; \
-	done
-	@$(HOST_CXX) $(HOST_TEST_CXXFLAGS) -g -fsanitize=address,undefined -fno-sanitize-recover=all \
-		-Ithird_party -Iexamples/self-update -Iexamples/update-check \
-		tests/test_self_update.cpp examples/self-update-helper/updater.cpp \
-		examples/self-update-helper/archive.cpp examples/self-update-helper/files.cpp \
-		build/tests/self-update/*.o -pthread $(HOST_TEST_LDFLAGS) -o build/tests/test_self_update
+	@rm -rf build/tests/self-update && mkdir -p build/tests/self-update
+	@# Each file compiles on its own, in parallel, so ccache can keep it.
+	@pids=; \
+	for name in miniz miniz_tinfl miniz_tdef miniz_zip; do \
+		$(CCACHE) $(HOST_CC) -std=c11 -O2 -w $(HOST_SANITIZE) \
+			-c third_party/miniz/$$name.c -o build/tests/self-update/$$name.o & pids="$$pids $$!"; \
+	done; \
+	for source in tests/test_self_update.cpp examples/self-update-helper/updater.cpp \
+			examples/self-update-helper/archive.cpp examples/self-update-helper/files.cpp; do \
+		$(CCACHE) $(HOST_CXX) $(HOST_TEST_CXXFLAGS) $(HOST_SANITIZE) \
+			-Ithird_party -Iexamples/self-update -Iexamples/update-check \
+			-c $$source -o build/tests/self-update/$$(basename $$source .cpp).o & pids="$$pids $$!"; \
+	done; \
+	status=0; for pid in $$pids; do wait $$pid || status=1; done; exit $$status
+	@$(HOST_CXX) $(HOST_SANITIZE) build/tests/self-update/*.o -pthread $(HOST_TEST_LDFLAGS) \
+		-o build/tests/test_self_update
 	@build/tests/test_self_update
 	@printf '%s\n' 'Self-update check, download, staging, apply and refusal checks passed.'
 
@@ -186,8 +197,8 @@ self-update-helper:
 	@printf '%s\n' '==> [self-update] Building the helper for the payload loader'
 	@bash tools/setup-native-dependencies.sh >/dev/null
 	@python3 tools/deps.py fetch miniz
-	@$(MAKE) --no-print-directory -s -C examples/self-update-helper \
-		PS5_PAYLOAD_SDK="$(CURDIR)/.deps/native/ps5-payload-sdk" \
+	@$(MAKE) --no-print-directory -s -j$(BUILD_JOBS) -C examples/self-update-helper \
+		PS5_PAYLOAD_SDK="$(CURDIR)/.deps/native/ps5-payload-sdk" CCACHE="$(CCACHE)" \
 		OUTPUT="$(CURDIR)/$(SELF_UPDATE_HELPER)"
 	@python3 tools/validate-loader-elf.py "$(SELF_UPDATE_HELPER)"
 
