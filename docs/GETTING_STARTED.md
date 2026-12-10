@@ -30,8 +30,7 @@ make doctor
 ### macOS
 
 On Apple Silicon, run the renderer and update-check host suites with Homebrew LLVM 18,
-Ninja, and GNU Coreutils. The macOS host tests workflow runs these same targets on the arm64 runner
-and logs the compiler version and renderer link command.
+Ninja, and GNU Coreutils. CI does not test macOS; Linux/WSL is the supported host.
 
 ```bash
 brew install llvm@18 ninja coreutils
