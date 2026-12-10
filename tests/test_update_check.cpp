@@ -78,8 +78,10 @@ void test_versions()
     unsigned parts[3] = {};
     CHECK(update_check_version_parse("01.000.070", parts) == 1);
     CHECK(parts[0] == 1 && parts[1] == 0 && parts[2] == 70);
-    for (const char *bad : {"", "1.000.070", "01.000.07", "01.000.0700", "01-000-070", "0a.000.070",
-                            "v01.000.070", "01.000.070 ", "0.10.0"})
+    CHECK(update_check_version_parse("1.000.070", parts) == 1 && parts[0] == 1 && parts[1] == 0 &&
+          parts[2] == 70);
+    for (const char *bad : {"", "001.000.070", ".000.070", "1.00.070", "01.000.07", "01.000.0700",
+                            "01-000-070", "0a.000.070", "v01.000.070", "01.000.070 ", "0.10.0"})
         CHECK(update_check_version_parse(bad, nullptr) == 0);
     CHECK(update_check_version_parse(nullptr, nullptr) == 0);
 
@@ -89,6 +91,9 @@ void test_versions()
     CHECK(update_check_version_compare("02.000.000", "01.999.999", &comparable) > 0 && comparable);
     CHECK(update_check_version_compare("01.001.000", "01.000.999", &comparable) > 0 && comparable);
     CHECK(update_check_version_compare("01.000.070", "01.000.070", &comparable) == 0 && comparable);
+    CHECK(update_check_version_compare("1.000.010", "01.000.010", &comparable) == 0 && comparable);
+    CHECK(update_check_version_compare("1.000.010", "01.000.009", &comparable) > 0 && comparable);
+    CHECK(update_check_version_compare("10.000.000", "9.999.999", &comparable) > 0 && comparable);
     CHECK(update_check_version_compare("0.10.0", "01.000.070", &comparable) == 0 && !comparable);
 }
 

@@ -102,7 +102,7 @@ existing PS5-format versions and rewrites the identity fields shown below:
   "applicationCategoryType": 0,
   "conceptId": "99999",
   "contentId": "UP9000-PPSA99999_00-MYNATIVEAPP00001",
-  "contentVersion": "01.000.000",
+  "contentVersion": "1.000.000",
   "contentBadgeType": 1,
   "localizedParameters": {
     "defaultLanguage": "en-US",

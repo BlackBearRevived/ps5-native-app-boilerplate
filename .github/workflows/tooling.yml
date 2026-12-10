@@ -88,14 +88,15 @@ jobs:
           metadata=$(python3 -c 'import json; p=json.load(open("sce_sys/param.json")); print(p["titleId"], p["contentVersion"])')
           read -r title_id content_version <<< "$metadata"
           [[ $title_id =~ ^PPSA[0-9]{5}$ ]] || exit 2
-          [[ $content_version =~ ^[0-9]{2}\.[0-9]{3}\.[0-9]{3}$ ]] || exit 2
-          release_tag=${content_version#0}
-          if [[ $GITHUB_REF_TYPE == tag ]]; then
-            if [[ $GITHUB_REF_NAME != "$release_tag" && $GITHUB_REF_NAME != "$content_version" ]]; then
-              echo "Release tag must agree with param.json contentVersion: $content_version" >&2
-              exit 2
-            fi
-            release_tag=$GITHUB_REF_NAME
+          # contentVersion is the release tag, as written: 1.000.010, no leading zero.
+          [[ $content_version =~ ^[1-9][0-9]?\.[0-9]{3}\.[0-9]{3}$ ]] || {
+            echo "param.json contentVersion must use N.NNN.NNN without a leading zero: $content_version" >&2
+            exit 2
+          }
+          release_tag=$content_version
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "$release_tag" ]]; then
+            echo "Release tag must equal param.json contentVersion: $content_version" >&2
+            exit 2
           fi
           echo "TITLE_ID=$title_id" >> "$GITHUB_ENV"
           echo "title-id=$title_id" >> "$GITHUB_OUTPUT"
