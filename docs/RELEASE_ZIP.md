@@ -27,8 +27,8 @@ supported scope and receive only the ZIP. The PKG has its own checksum file so Z
 ## Publishing a release
 
 Update `contentVersion` in `sce_sys/param.json` and push or merge the release
-commit to `main`. For metadata version `01.000.000`, the workflow creates tag
-`1.000.000` at the commit it built. It uploads the ZIP and `SHA256SUMS`, plus
+commit to `main`. For `contentVersion` `1.000.010`, the workflow creates tag
+`1.000.010` at the commit it built. It uploads the ZIP and `SHA256SUMS`, plus
 the PKG and `<TITLE_ID>.pkg.sha256` for supported titles. A later push with the
 same version retains the published release and tag. Bump `contentVersion` for
 a new release.
@@ -46,7 +46,7 @@ both the ZIP and its checksum file.
 ```bash
 sha256sum -c SHA256SUMS
 repo=BlackBearRevived/ps5-native-app-boilerplate
-tag=1.000.000
+tag=1.000.010
 source_sha=$(gh api "repos/$repo/commits/$tag" --jq .sha)
 gh attestation verify PPSA99999.zip --repo "$repo" \
   --signer-workflow "$repo/.github/workflows/tooling.yml" \

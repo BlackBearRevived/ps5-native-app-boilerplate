@@ -455,8 +455,8 @@ draw the four views with your interface.
 
 Nothing changes in how you release; the catalog does the rest.
 
-1. Raise `contentVersion` in `sce_sys/param.json` (`01.000.070` to
-   `01.000.080`) and commit it.
+1. Raise `contentVersion` in `sce_sys/param.json` (`1.000.070` to
+   `1.000.080`) and commit it.
 2. `make`, which builds `dist/<TITLEID>.zip` with the app folder at the top
    and the helper inside.
 3. Publish a GitHub release tagged with the version and attach that ZIP.

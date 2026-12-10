@@ -81,7 +81,8 @@ Rules that keep it harmless:
 ## What makes an update visible
 
 The catalog compares **content versions**: the `contentVersion` in your
-`sce_sys/param.json`, in the PlayStation format `NN.NNN.NNN` (`01.000.070`). An
+`sce_sys/param.json`, written `N.NNN.NNN` (`1.000.070`; an older `01.000.070`
+is read as the same version). An
 update exists when the catalog's value for your newest release is higher than
 the one in the running app. So:
 

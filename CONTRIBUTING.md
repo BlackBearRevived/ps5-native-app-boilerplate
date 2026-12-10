@@ -13,9 +13,9 @@ Before opening a change:
    binaries, generated `runtime/libc.prx`, console dumps, keys, or credentials.
 5. Include the firmware and loader context for platform-specific behavioral
    claims.
-6. To cut a release, update `sce_sys/param.json`'s `contentVersion` in PS5
-   format (`NN.NNN.NNN`). CI creates the tag after a successful build on
-   `main`.
+6. To cut a release, update `sce_sys/param.json`'s `contentVersion`
+   (`N.NNN.NNN`, no leading zero, such as `1.000.010`). CI creates the tag of
+   the same name after a successful build on `main`.
 
 Every comment-capable code, script, workflow, tooling configuration, and
 manifest must retain the project copyright and

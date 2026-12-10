@@ -246,15 +246,14 @@ is:
   "titleId": "PPSA99999",
   "conceptId": "99999",
   "contentId": "UP9000-PPSA99999_00-HELLOWORLD000001",
-  "contentVersion": "01.000.000",
+  "contentVersion": "1.000.000",
   "masterVersion": "01.00"
 }
 ```
 
 - `contentVersion` is the application version and source for the release tag.
-  Keep the PS5 metadata in `NN.NNN.NNN` format. The workflow drops the major
-  component's leading zero, so `01.000.000` becomes Git tag `1.000.000`.
-  Increment it for each release.
+  Write it as `N.NNN.NNN` with no leading zero, such as `1.000.010`: the
+  release tag is exactly that string. Increment it for each release.
 - `masterVersion` is the compatible release baseline. Keep `01.00` unless a
   release intentionally changes that compatibility baseline.
 - `titleId`, `conceptId`, and `contentId` identify the application rather than

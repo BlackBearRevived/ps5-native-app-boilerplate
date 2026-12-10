@@ -410,13 +410,13 @@ class ToolTests(unittest.TestCase):
             output = Path(directory) / "output"
             environment = dict(os.environ, GITHUB_OUTPUT=str(output), GITHUB_ENV=output.as_posix() + ".env")
             version = json.loads((ROOT / "sce_sys/param.json").read_text())["contentVersion"]
+            self.assertRegex(version, r"^[1-9][0-9]?\.[0-9]{3}\.[0-9]{3}$")
             major, suffix = version.split(".", 1)
-            canonical = f"{int(major)}.{suffix}"
             mismatch = f"{int(major) + 1}.{suffix}"
             for ref_type, ref, status, expected_tag in (
-                ("branch", "main", 0, canonical),
-                ("tag", canonical, 0, canonical),
+                ("branch", "main", 0, version),
                 ("tag", version, 0, version),
+                ("tag", f"0{version}", 2, None),
                 ("tag", mismatch, 2, None),
             ):
                 with self.subTest(ref=ref):
