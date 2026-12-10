@@ -30,8 +30,7 @@ make doctor
 ### macOS
 
 On Apple Silicon, run the renderer and update-check host suites with Homebrew LLVM 18,
-Ninja, and GNU Coreutils. The macOS host tests workflow runs these same targets on the arm64 runner
-and logs the compiler version and renderer link command.
+Ninja, and GNU Coreutils. CI does not test macOS; Linux/WSL is the supported host.
 
 ```bash
 brew install llvm@18 ninja coreutils
@@ -41,16 +40,18 @@ make USE_CCACHE=0 HOST_TEST_LDFLAGS= test-unit test-update-check
 
 ## 2. Native dependencies
 
-The first build downloads the pinned public
+Every third-party dependency is pinned in `deps.json` to an exact SHA-256 or
+commit, and `tools/deps.py` fetches and verifies it
+([Dependencies](DEPENDENCIES.md)). The first build places the public
 [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk) and the upstream zlib
-1.3.2 source archive into `.deps/native/`. It verifies both archive digests and
-compiles a private static zlib without administrator privileges.
+source archive in `.deps/native/` and compiles a private static zlib without
+administrator privileges.
 
-`make test-unit` downloads and verifies GoogleTest 1.17.0 into `.deps/test/`.
-It is used only for Linux/WSL host tests and is never linked into PS5 output.
+`make test-unit` places GoogleTest in `.deps/test/`. It is used only for
+Linux/WSL host tests and is never linked into PS5 output.
 
-Nothing is installed globally. Bare `make` invokes this bootstrapper
-automatically and later builds reuse the ignored cache. To prefetch without
+Nothing is installed globally. Bare `make` fetches what it needs automatically
+and later builds reuse the ignored cache. To prefetch without
 building:
 
 ```bash

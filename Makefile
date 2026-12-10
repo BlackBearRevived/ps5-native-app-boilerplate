@@ -56,7 +56,7 @@ RUNTIME_INPUTS := tools/rebuild-libc.sh tools/build-host-tools.sh tools/ninja-bu
 	$(wildcard tooling/native/runtime/*.txt)
 HOST_UNIT_TEST := build/tests/demo_renderer_tests
 
-.PHONY: all app build init doctor test test-deps test-unit test-integration libc deps pacbrew pacbrew-list assets-check format format-check tidy lint check sandbox-elevation-example update-check-example test-update-check self-update-helper self-update-example test-self-update deploy undeploy clean distclean help
+.PHONY: all app build init doctor test test-deps test-unit test-integration libc deps deps-all deps-verify deps-outdated deps-update deps-bundle pacbrew pacbrew-list assets-check format format-check tidy lint check sandbox-elevation-example update-check-example test-update-check self-update-helper self-update-example test-self-update deploy undeploy clean distclean help
 
 all: app
 build: app
@@ -87,6 +87,7 @@ test-update-check:
 	@build/tests/test_update_check
 	@printf '%s\n' 'Update-check version, parsing and decision checks passed.'
 test-self-update:
+	@python3 tools/deps.py fetch miniz
 	@mkdir -p build/tests/self-update
 	@for name in miniz miniz_tinfl miniz_tdef miniz_zip; do \
 		$(HOST_CC) -std=c11 -O2 -w -g -fsanitize=address,undefined \
@@ -113,10 +114,31 @@ test-integration:
 	@printf '%s\n' '==> [test-integration] Running host tooling integration tests'
 	@python3 -m unittest discover -s tests -p 'test_*.py' -v
 
+# Every pin is in deps.json; tools/deps.py and docs/DEPENDENCIES.md explain the rest.
 deps: test-deps
 	@printf '%s\n' '==> [deps] Fetching declared native dependencies'
+	@python3 tools/deps.py fetch --group source
 	@bash tools/setup-native-dependencies.sh
 	@bash tools/setup-pacbrew-dependencies.sh --environment
+
+deps-all:
+	@printf '%s\n' '==> [deps] Fetching every entry of deps.json'
+	@python3 tools/deps.py fetch
+
+deps-verify:
+	@python3 tools/deps.py verify
+
+deps-outdated:
+	@python3 tools/deps.py outdated
+
+# make deps-update NAME=<entry>|all [TO=<tag, branch or commit>]
+deps-update:
+	@test -n "$(NAME)" || { echo 'usage: make deps-update NAME=<entry>|all [TO=<version>]' >&2; exit 2; }
+	@python3 tools/deps.py update $(if $(filter all,$(NAME)),--all,$(NAME)) $(if $(TO),--to $(TO))
+
+deps-bundle:
+	@mkdir -p dist
+	@python3 tools/deps.py bundle dist/$(notdir $(CURDIR))-source.tar.gz
 
 pacbrew:
 	@printf '%s\n' '==> [pacbrew] Fetching the pinned prebuilt ports sysroot'
@@ -163,6 +185,7 @@ SELF_UPDATE_HELPER := build/self-update/self-updater.elf
 self-update-helper:
 	@printf '%s\n' '==> [self-update] Building the helper for the payload loader'
 	@bash tools/setup-native-dependencies.sh >/dev/null
+	@python3 tools/deps.py fetch miniz
 	@$(MAKE) --no-print-directory -s -C examples/self-update-helper \
 		PS5_PAYLOAD_SDK="$(CURDIR)/.deps/native/ps5-payload-sdk" \
 		OUTPUT="$(CURDIR)/$(SELF_UPDATE_HELPER)"
@@ -211,7 +234,8 @@ clean:
 	@rm -f -- $(RUNTIME)
 
 distclean: clean
-	@printf '%s\n' '==> [distclean] Removing downloaded dependency caches'
+	@printf '%s\n' '==> [distclean] Removing fetched dependencies and download caches'
+	@python3 tools/deps.py clean
 	@rm -rf -- .deps
 
 help:
@@ -223,7 +247,12 @@ help:
 	  'make test-deps       Fetch verified host-only GoogleTest source' \
 	  'make test-unit       Run host-native GoogleTest application tests' \
 	  'make test-integration  Run host tooling integration tests' \
-	  'make deps            Fetch native dependencies into .deps/' \
+	  'make deps            Fetch the dependencies a build needs (deps.json)' \
+	  'make deps-all        Fetch every entry of deps.json, PacBrew and Lapy included' \
+	  'make deps-verify     Check placed dependencies against deps.json' \
+	  'make deps-outdated   List dependencies with a newer upstream version' \
+	  'make deps-update NAME=<entry>|all [TO=<version>]  Move a dependency to a newer version' \
+	  'make deps-bundle     Write the source bundle: repository plus fetched sources' \
 	  'make pacbrew         Fetch the pinned PacBrew ports sysroot' \
 	  'make pacbrew-list    List PacBrew pkg-config module names' \
 	  'make assets-check    Validate the current presentation assets' \
@@ -246,4 +275,4 @@ help:
 	  'Local defaults:      Copy .env.example to the ignored .env file' \
 	  'Build speed:         BUILD_JOBS defaults to all CPUs; USE_CCACHE=0 disables ccache' \
 	  'make clean           Remove build/, dist/, and generated libc.prx' \
-	  'make distclean       Also remove the ignored .deps/ cache'
+	  'make distclean       Also remove fetched dependencies and the .deps/ cache'

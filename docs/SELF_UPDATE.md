@@ -805,4 +805,4 @@ files mode 0777, and the host test checks it.
 The archive validation, the file helpers and the loader-started worker come
 from ProsperoStore, where they are used to install apps; the time-left wording
 is its too. ZIP reading is [miniz](https://github.com/richgel999/miniz) (MIT),
-vendored in `third_party/miniz`.
+pinned in `deps.json` and fetched into `third_party/miniz`.

@@ -4,6 +4,8 @@
 
 .local/
 .deps/
+# Upstream sources tools/deps.py places from deps.json.
+third_party/miniz/
 .env
 __pycache__/
 *.pyc
