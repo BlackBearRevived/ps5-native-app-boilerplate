@@ -162,8 +162,12 @@ See [Pull-request builds](docs/PULL_REQUEST_BUILDS.md).
 The workflow restores downloaded dependencies and ccache separately. Successful
 default-branch builds save both caches for later runs and pull requests. The
 nightly run keeps the current cache in use. After build inputs change, ccache
-can reuse compatible objects from the previous cache. Each run reports compiler
-cache hits and misses in its summary.
+can reuse compatible objects from the previous cache. Every compile goes through
+ccache, including the host tests and the self-update helper. If GitHub has
+dropped the compiler cache, a build starts from the snapshot attached to the
+`build-cache` release, which the nightly run refreshes (or a manual run on
+`main` with "snapshot" ticked). Each run reports compiler cache hits and misses
+in its summary.
 
 To use a library from PacBrew, run `make pacbrew-list`, then build with a
 space-separated module list such as `make PACBREW_PACKAGES="sdl2 openssl"`.

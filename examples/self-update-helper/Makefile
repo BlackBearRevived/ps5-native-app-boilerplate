@@ -8,6 +8,10 @@ else
 include /opt/ps5-payload-sdk/toolchain/prospero.mk
 endif
 
+# CCACHE, when set (the top-level Makefile passes it), prefixes every compile.
+CC := $(CCACHE) $(CC)
+CXX := $(CCACHE) $(CXX)
+
 ROOT := ../..
 OUTPUT ?= $(ROOT)/build/self-update/self-updater.elf
 WORK := $(dir $(OUTPUT))
