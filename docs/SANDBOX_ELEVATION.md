@@ -38,8 +38,9 @@ licenses/Lapy-MIT.txt
 
 The build verifies the manifest schema, exact title, one-request helper mode,
 ELF and protocol hashes, and `root_layout_probe_retry` feature before copying
-those files. Lapy, its `ps5log` build input and the compatible Payload SDK are
-cached under ignored `.deps/lapy/`.
+those files. Lapy and its `ps5log` build input are
+placed under ignored `.deps/` from `deps.json`; `tools/deps.py` refuses to
+build from a Lapy checkout with local changes.
 
 ## Application API
 
@@ -83,20 +84,20 @@ failed `/data` proof never authorizes privileged work.
 
 ## Pinned upstream inputs
 
-`tools/build-lapy-helper.py` pins:
+`deps.json` pins:
 
-- Lapy commit
-  [`57fcc19b7f57e46c823d6f2a6c6233ebf3288079`](https://github.com/BlackBearRevived/ps5-lapy-bootstrap/commit/57fcc19b7f57e46c823d6f2a6c6233ebf3288079),
+- the Lapy commit (`ps5-lapy-bootstrap`, currently
+  [`57fcc19b7f57e46c823d6f2a6c6233ebf3288079`](https://github.com/BlackBearRevived/ps5-lapy-bootstrap/commit/57fcc19b7f57e46c823d6f2a6c6233ebf3288079)),
   in BlackBearRevived's fork, which carries the changes proposed upstream in PRs
   [#48](https://github.com/mpereiraesaa/PS5-Lapy-JB-Daemon/pull/48),
   [#49](https://github.com/mpereiraesaa/PS5-Lapy-JB-Daemon/pull/49) and
   [#50](https://github.com/mpereiraesaa/PS5-Lapy-JB-Daemon/pull/50);
-- official PS5 Payload SDK v0.42, used only for the helper; it knows firmware
-  13.40 to 13.60; and
-- the pinned `ps5log/1` header used by upstream's build.
+- the `ps5log/1` header used by upstream's build (`ps5log`).
 
-The normal boilerplate application build continues to use Payload SDK v0.42.
-The two toolchains are deliberately separate.
+The helper is built with the same PS5 payload SDK as the application
+(`ps5-payload-sdk`, currently v0.42, which knows firmware 13.40 to 13.60). The
+helper's manifest records its protocol header's hash, which the build checks
+against the pinned checkout.
 
 ## Validation and firmware caveats
 

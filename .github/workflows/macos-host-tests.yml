@@ -17,6 +17,8 @@ on:
       - "tools/build-tests.sh"
       - "tools/ninja-build.sh"
       - "tools/setup-test-dependencies.sh"
+      - "tools/deps.py"
+      - "deps.json"
       - "tools/macos/**"
 
 permissions:

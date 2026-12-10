@@ -22,8 +22,8 @@ Pass one or more names through `PACBREW_PACKAGES`:
 make PACBREW_PACKAGES="sdl2 SDL2_image openssl"
 ```
 
-The bootstrapper verifies the pinned release, keeps it separate from the
-project's newer SDK, and asks `pkg-config --static` for include paths, archives,
+`tools/deps.py` verifies the pinned release, keeps it separate from the
+project's SDK, and asks `pkg-config --static` for include paths, archives,
 and transitive dependencies. Those flags are passed to the existing Clang and
 LLD pipeline. Package names are case-sensitive `pkg-config` modules, not
 necessarily PacBrew repository directory names.
@@ -44,11 +44,10 @@ automatic static dependency ordering is safer.
 
 ## Reproducibility and scope
 
-The integration pins PacBrew `v0.40.2` and verifies
-`ps5-payload-dev.tar.gz` with SHA-256
-`a85f65de418a8e6a898c6c3e3c870d50fff7618a200e4dd59ea9692af6ecec4d`.
-Only its `target/user/homebrew` ports prefix is extracted into the ignored
-cache. It never overwrites the pinned SDK under `.deps/native/` and never
+`deps.json` pins the PacBrew release (`pacbrew`, currently `v0.40.2`) and
+the SHA-256 of its `ps5-payload-dev.tar.gz`; `make deps-update NAME=pacbrew`
+moves it to a newer release. Only its `target/user/homebrew` ports prefix is
+extracted into the ignored cache. It never overwrites the pinned SDK under `.deps/native/` and never
 changes the host system.
 
 PacBrew integration establishes build-time header and static-library access;

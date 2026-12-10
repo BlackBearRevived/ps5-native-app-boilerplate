@@ -60,7 +60,10 @@ payload SDK and upstream zlib source archive. Retry:
 make deps
 ```
 
-The script writes only to `.deps/native/` and never installs packages globally.
+It writes only to `.deps/` and `third_party/` and never installs packages
+globally. `make deps-verify` checks what is placed against `deps.json`; offline,
+`DEPS_OFFLINE=1` builds from what is already downloaded
+([Dependencies](DEPENDENCIES.md)).
 
 ## FTP deployment fails
 

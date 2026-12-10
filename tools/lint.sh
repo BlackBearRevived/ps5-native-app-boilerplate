@@ -9,6 +9,7 @@ set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
+python3 tools/deps.py lint
 bash tools/setup-native-dependencies.sh >/dev/null
 bash tools/run_clang_format.sh --check
 # Static analysis is slow (every file, one after another). LINT_SKIP_TIDY=1 leaves it out,
@@ -21,7 +22,7 @@ for file in "${repository_files[@]}"; do
     [[ -f $file ]] || continue
     case "$file" in
         third_party/*)
-            continue # Vendored code keeps its upstream attribution and formatting.
+            continue # Fetched upstream code keeps its own attribution and formatting.
             ;;
         *.c|*.cc|*.cpp|*.h|*.hpp|*.ld|*.py|*.ps1|*.sh|*.yml|*.yaml|Makefile|.clang-format|.clang-tidy|.env.example)
             header=$(head -n 20 "$file")

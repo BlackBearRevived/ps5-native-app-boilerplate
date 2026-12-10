@@ -113,10 +113,11 @@ FFmpeg may run on Windows or inside WSL. ATRAC9 output additionally
 requires a compatible `ps4_at9tool.exe` that you are legally permitted to use;
 the repository neither bundles nor downloads that encoder.
 
-The first build fetches the pinned public PS5 payload SDK and zlib 1.3.2 source
-archives, verifies both digests, compiles zlib into the ignored
-`.deps/native/` cache, then generates the clean-room `runtime/libc.prx` from
-source. Host unit tests similarly fetch a verified GoogleTest release into
+Every third-party dependency is pinned in `deps.json` and fetched by
+`tools/deps.py` ([Dependencies](docs/DEPENDENCIES.md)). The first build fetches
+the public PS5 payload SDK and the zlib source, verifies both, compiles zlib
+into the ignored `.deps/native/` cache, then generates the clean-room
+`runtime/libc.prx` from source. Host unit tests similarly fetch GoogleTest into
 `.deps/test/`; GoogleTest is never linked into PS5 output. Check the host first
 with `make doctor`.
 
@@ -544,6 +545,8 @@ tools/prepare-assets.ps1      Presentation conversion and validation
 tools/prepare-assets.sh       WSL Bash frontend for presentation conversion
 tools/validate-assets.sh      Portable Linux/WSL presentation validator
 tools/setup-pacbrew-dependencies.sh  Isolated PacBrew sysroot and flag resolver
+deps.json                     Every third-party dependency, pinned (docs/DEPENDENCIES.md)
+tools/deps.py                 Fetches, verifies and updates what deps.json pins
 tooling/native/               C++ linker converter, allocation bridge, startup runtime, FSELF, and runtime builder
 runtime/libc.prx.sha256       Expected digest for the generated loader shim
 tools/rebuild-libc.sh         Linux/WSL deterministic shim reproduction check
@@ -554,7 +557,7 @@ examples/update-check/        Optional catalog update check: update_check.*, con
 examples/curl/                Blocking send/read/abort API on curl multi, for large downloads
 examples/self-update/         Optional self-update: self_update*.{h,c}, example title
 examples/self-update-helper/  The helper the self-update sends to the payload loader
-third_party/miniz/            Vendored ZIP reader used by the self-update helper (MIT)
+third_party/miniz/            ZIP reader for the self-update helper (MIT), fetched from deps.json; not committed
 tools/find-missing-symbols.sh Lists libc symbols a PacBrew library needs that the console lacks
 ```
 
@@ -567,6 +570,7 @@ tools/find-missing-symbols.sh Lists libc symbols a PacBrew library needs that th
 | [Pull-request builds](docs/PULL_REQUEST_BUILDS.md) | An installable build per pull request: its artifact name, the label it shows, how to get it |
 | [Application configuration](docs/CONFIGURATION.md) | `param.json`, release tags, Games/Media category, sources, and libraries |
 | [Presentation assets](docs/PRESENTATION_ASSETS.md) | Icon, selection/launch images, ATRAC9 conversion, and format limits |
+| [Dependencies](docs/DEPENDENCIES.md) | `deps.json`: every pinned dependency, adding one, updating, patches |
 | [PacBrew dependencies](docs/PACBREW.md) | Third-party PS5 libraries, selection, caching, and limits |
 | [Build output and releases](docs/RELEASE_ZIP.md) | ZIP and PKG artifacts, publishing, and verification |
 | [Native build tooling](docs/NATIVE_TOOLING.md) | LLVM boundary and C++ converter/FSELF commands |
