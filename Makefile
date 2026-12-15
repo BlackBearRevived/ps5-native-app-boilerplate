@@ -95,9 +95,10 @@ test-self-update:
 	@python3 tools/deps.py fetch miniz
 	@rm -rf build/tests/self-update && mkdir -p build/tests/self-update
 	@# Each file compiles on its own, in parallel, so ccache can keep it.
+	@# gnu11: miniz 3.1 calls fseeko/ftello, which glibc hides under strict ISO C.
 	@pids=; \
 	for name in miniz miniz_tinfl miniz_tdef miniz_zip; do \
-		$(CCACHE) $(HOST_CC) -std=c11 -O2 -w $(HOST_SANITIZE) \
+		$(CCACHE) $(HOST_CC) -std=gnu11 -O2 -w $(HOST_SANITIZE) \
 			-c third_party/miniz/$$name.c -o build/tests/self-update/$$name.o & pids="$$pids $$!"; \
 	done; \
 	for source in tests/test_self_update.cpp examples/self-update-helper/updater.cpp \
