@@ -6,9 +6,9 @@
     {
       "name": "ps5-payload-sdk",
       "kind": "archive",
-      "version": "v0.42",
+      "version": "v0.50",
       "url": "https://github.com/ps5-payload-dev/sdk/releases/download/{version}/ps5-payload-sdk.zip",
-      "sha256": "8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da",
+      "sha256": "2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2",
       "strip": 1,
       "path": ".deps/native/ps5-payload-sdk",
       "homepage": "https://github.com/ps5-payload-dev/sdk",
@@ -26,12 +26,12 @@
     {
       "name": "zlib",
       "kind": "archive",
-      "version": "1.3.2",
+      "version": "1.4",
       "url": "https://github.com/madler/zlib/releases/download/v{version}/zlib-{version}.tar.gz",
       "mirrors": [
         "https://zlib.net/fossils/zlib-{version}.tar.gz"
       ],
-      "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
+      "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
       "extract": false,
       "path": ".deps/native/zlib/zlib-{version}.tar.gz",
       "homepage": "https://zlib.net",
@@ -52,8 +52,8 @@
       "name": "miniz",
       "kind": "git",
       "url": "https://github.com/richgel999/miniz.git",
-      "version": "3.0.2",
-      "commit": "293d4db1b7d0ffee9756d035b9ac6f7431ef8492",
+      "version": "3.1.2",
+      "commit": "77d0dce8627735138c51770d1799a1ef48f2117d",
       "path": "third_party/miniz",
       "sparse": [
         "/LICENSE",
@@ -73,9 +73,9 @@
     {
       "name": "googletest",
       "kind": "archive",
-      "version": "1.17.0",
+      "version": "1.18.0",
       "url": "https://github.com/google/googletest/archive/refs/tags/v{version}.tar.gz",
-      "sha256": "65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c",
+      "sha256": "6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5",
       "strip": 1,
       "path": ".deps/test/googletest",
       "homepage": "https://github.com/google/googletest",
@@ -94,9 +94,9 @@
     {
       "name": "pacbrew",
       "kind": "archive",
-      "version": "v0.40.2",
+      "version": "v0.41.1",
       "url": "https://github.com/ps5-payload-dev/pacbrew-repo/releases/download/{version}/ps5-payload-dev.tar.gz",
-      "sha256": "a85f65de418a8e6a898c6c3e3c870d50fff7618a200e4dd59ea9692af6ecec4d",
+      "sha256": "e811bc2e4676c5bb7f80a8fe928d2985dce599996a5ca6b54da3e72699287887",
       "strip": 3,
       "include": [
         "opt/ps5-payload-sdk/target/user/homebrew"
